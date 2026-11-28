@@ -533,6 +533,10 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', TRUST_PROXY);
 
+// Phone system (see signal/). Created first because the phone carrier's browser
+// softphone may need extra connect-src entries in the security policy below.
+const signal = require('./signal').createSignal({ db });
+
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
@@ -542,12 +546,18 @@ app.use(helmet({
       'style-src': ["'self'", "'unsafe-inline'"],
       'img-src': ["'self'", 'data:'],
       'font-src': ["'self'", 'data:'],
-      'connect-src': ["'self'"],
+      // Plus the phone carrier's servers, when the browser talks to them directly.
+      'connect-src': ["'self'", ...(signal.csp['connect-src'] || [])],
+      'media-src': ["'self'", ...(signal.csp['media-src'] || [])],
       // Don't force https on plain-http LAN/localhost use; Cloudflare handles https.
       'upgrade-insecure-requests': null,
     },
   },
 }));
+
+// Carrier webhooks are mounted before the JSON parser because adapters must
+// verify signatures against the raw request body.
+signal.mountWebhooks(app);
 
 app.use(express.json({ limit: '100kb' }));
 
@@ -1149,6 +1159,12 @@ for (const table of Object.keys(schemas)) {
 }
 
 // ---------------------------------------------------------------------------
+// Phone system: API for the phone app, and the app itself at /phone
+// ---------------------------------------------------------------------------
+signal.mountApi(app, { authenticate, requireAdmin, route, ValidationError });
+signal.mountPhoneApp(app);
+
+// ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
 app.use('/api', (req, res) => {
@@ -1181,6 +1197,7 @@ server.on('error', (err) => {
 });
 
 function shutdown() {
+  signal.shutdown(); // closes live phone connections so the server can stop promptly
   server.close(() => {
     db.close();
     process.exit(0);

@@ -7,8 +7,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check scripts/backup.js && node --check public/app.js && node --check public/landing.js && node --check public/config.js",
-    "backup": "node scripts/backup.js"
+    "check": "node --check server.js && node --check scripts/backup.js && node --check public/app.js && node --check public/landing.js && node --check public/config.js && node --check signal/index.js && node --check signal/providers/sinch.js && node --check signal/providers/twilio.js",
+    "backup": "node scripts/backup.js",
+    "test": "node --test signal/providers/*.test.js"
   },
   "engines": {
     "node": ">=22.13.0"

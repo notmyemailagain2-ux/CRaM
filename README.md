@@ -114,6 +114,26 @@ To keep the CRM running after you close the terminal, use a process manager such
 
 ---
 
+## Signal (phone system)
+
+The team phone lives at **`/phone`** (the **Phone** link in the CRM menu) and uses the same
+sign-in. It takes inbound calls, places outbound calls, matches every caller to CRM leads and
+customers by phone number, keeps a shared voicemail inbox, and logs every call as a **Call**
+activity on the matching record (with notes, AI summaries and transcripts).
+
+- **Front end:** the `Voip` project next to this folder. Build it once with
+  `npx pnpm install && npx pnpm build` in `../Voip`; CRaM serves the result.
+- **Back end:** `signal/` in this project, mounted by `server.js`.
+- **Carrier:** **Twilio** (set up per `signal/providers/README.md`), chosen with `SIGNAL_PROVIDER` in `.env`. Until a carrier is signed, the
+  built-in **simulator** places no real calls. Admins get a *Try an incoming call* panel to test
+  the full flow (ringing, AI front desk, voicemail). Adding Nextiva, Twilio, Telnyx or another
+  carrier means writing one adapter file; see `signal/providers/README.md`.
+- **Going live:** carriers send call events to `https://<your domain>/hooks/signal/<provider>`.
+  Add a Cloudflare Access **Bypass** policy for the path `/hooks/signal/*` (the adapter checks
+  the carrier's signature instead), and set `SIGNAL_PUBLIC_URL` and `SIGNAL_FROM_NUMBER`.
+
+---
+
 ## Backups
 
 ```bash
@@ -146,6 +166,8 @@ Check code for syntax errors with `npm run check`.
 ```
 server.js            API server, database setup and security
 scripts/backup.js    Database backup
+signal/           Phone system: calls, caller matching, live updates, carrier adapters
+  providers/         One adapter per phone carrier (simulator included)
 public/
   index.html         CRM application
   app.js             CRM front-end logic
