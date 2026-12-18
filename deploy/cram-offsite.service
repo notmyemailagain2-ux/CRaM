@@ -1,0 +1,20 @@
+# Copyright Mor3 Inc., 2026 All Rights Reserved.
+[Unit]
+Description=Encrypted off-server copy of CRaM backups (Cloudflare R2)
+After=network-online.target
+Wants=network-online.target
+# Skipped until cram-offsite-setup has been run
+ConditionPathExists=/etc/cram-offsite/curl.conf
+
+[Service]
+Type=oneshot
+# Runs as root so the CRaM app itself can never read the R2 keys
+ExecStart=/usr/local/lib/cram/cram-offsite.sh
+StateDirectory=cram-offsite
+StateDirectoryMode=0700
+CapabilityBoundingSet=CAP_DAC_READ_SEARCH
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Copyright Mor3 Inc., 2026 All Rights Reserved.
