@@ -1,0 +1,11 @@
+# Copyright Mor3 Inc., 2026 All Rights Reserved.
+[Unit]
+Description=Nightly CRaM database backup
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+# Copyright Mor3 Inc., 2026 All Rights Reserved.

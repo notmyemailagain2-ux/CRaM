@@ -1,0 +1,15 @@
+# Copyright Mor3 Inc., 2026 All Rights Reserved.
+[Unit]
+Description=CRaM database backup
+
+[Service]
+Type=oneshot
+User=cram
+ExecStart=/usr/bin/node --no-warnings /usr/local/lib/cram/cram-backup.js
+NoNewPrivileges=yes
+ProtectSystem=strict
+# The app folder is included because SQLite needs its -shm file to read a live database
+ReadWritePaths=/var/backups/cram /home/cram/app
+PrivateTmp=yes
+PrivateNetwork=yes
+# Copyright Mor3 Inc., 2026 All Rights Reserved.

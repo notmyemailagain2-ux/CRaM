@@ -7,9 +7,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check scripts/backup.js && node --check public/app.js && node --check public/landing.js && node --check public/config.js && node --check signal/index.js && node --check signal/providers/sinch.js && node --check signal/providers/twilio.js",
+    "check": "node --check server.js && node --check scripts/backup.js && node --check public/app.js && node --check public/landing.js && node --check public/config.js && node --check signal/index.js && node --check signal/providers/sinch.js && node --check signal/providers/twilio.js && node --check hubspot/map.js && node --check hubspot/client.js && node --check hubspot/import.js && node --check scripts/hubspot-import.js",
     "backup": "node scripts/backup.js",
-    "test": "node --test signal/providers/*.test.js"
+    "test": "node --test signal/providers/*.test.js hubspot/*.test.js",
+    "hubspot:import": "node scripts/hubspot-import.js"
   },
   "engines": {
     "node": ">=22.13.0"
